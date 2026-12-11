@@ -231,4 +231,4 @@ Para comprobar el efecto real de las medidas de seguridad, pasé **WPScan** cont
 * Manual de comandos de WP-CLI: <https://make.wordpress.org/cli/handbook/>
 * Guía de seguridad de WordPress (*Hardening WordPress*): <https://developer.wordpress.org/advanced-administration/security/hardening/>
 * Repositorio y documentación de WPScan: <https://github.com/wpscanteam/wpscan>
-* **Uso de herramientas de Inteligencia Artificial:** Utilicé **Google Gemini** el **11 de diciembre de 2026** como apoyo para revisar la sintaxis de los bloques de Nginx (redirección al puerto mapeado `8443` y HTTP/2), depurar los permisos de WP-CLI con `www-data` y estructurar la tabla de hallazgos del informe de auditoría.
+* **Uso de herramientas de Inteligencia Artificial:** Utilicé **Google Gemini** el **11 de diciembre de 2026** como apoyo para revisar la sintaxis de los bloques de Nginx (redirección al puerto mapeado `8443` y HTTP/2) y depurar los permisos de WP-CLI con `www-data`.
