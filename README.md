@@ -52,12 +52,14 @@ He organizado el proyecto separando la definición de la máquina virtual, los s
 ├── .gitignore
 ├── README.md
 ├── img/
-│   ├── estado_y_servicios.PNG
-│   ├── https_y_http2.PNG
-│   ├── wordpress_y_usuarios.PNG
+│   ├── Error_vagrantup.PNG
+│   ├── hardening_y_subida.PNG
+│   ├── https_http2.PNG
+│   ├── permisos_wpcli.PNG
+│   ├── servicios_puertos.PNG
+│   ├── vagrant_up_ok.PNG
 │   ├── wpscan_antes.PNG
-│   ├── wpscan_despues.PNG
-│   └── hardening_y_subida.PNG
+│   └── wpscan_despues.PNG
 └── provision/
     ├── lemp.sh
     ├── wordpress.sh
@@ -119,6 +121,8 @@ Vagrant.configure("2") do |config|
 end
 ```
 
+![Levantamiento de la máquina con vagrant up](img/vagrant_up_ok.PNG)
+
 ### 3.2. Instalación de la pila LEMP (`provision/lemp.sh`)
 
 Este script actualiza los paquetes de Debian e instala de forma desatendida Nginx, MariaDB y PHP 8.2-FPM junto con las extensiones que necesita WordPress (`php-mysql`, `php-curl`, `php-gd`, `php-mbstring`, `php-xml`, `php-xmlrpc`, `php-soap`, `php-intl` y `php-zip`).
@@ -129,7 +133,7 @@ Dentro de este mismo script he dejado configurados tres puntos importantes:
 * **Base de datos y usuario propio:** Se crean la base de datos `wordpress` y el usuario definido en `.env` con permisos únicamente sobre esa base de datos, además de limpiar usuarios anónimos y bases de datos de prueba.
 * **Subida de archivos de 64 MB:** He modificado `upload_max_filesize = 64M` y `post_max_size = 64M` en `/etc/php/8.2/fpm/php.ini`, acompañándolo de `client_max_body_size 64M;` en la configuración de Nginx.
 
-![Estado de los servicios LEMP y puertos en escucha](img/estado_y_servicios.PNG)
+![Estado de los servicios LEMP y puertos en escucha](img/servicios_puertos.PNG)
 
 ### 3.3. Despliegue de WordPress con WP-CLI (`provision/wordpress.sh`)
 
@@ -142,7 +146,7 @@ Para no tener que completar la instalación desde el navegador, el script descar
 5. Crea tres usuarios adicionales con los roles de **editor** (`editor_usu`), **autor** (`autor_usu`) y **colaborador** (`colaborador_usu`), junto con una página y dos entradas de ejemplo.
 6. Asigna la propiedad de toda la carpeta a `www-data:www-data` y aplica los permisos requeridos: `755` en directorios, `644` en ficheros y `640` en `wp-config.php`.
 
-![Personalización de WordPress y listado de usuarios](img/wordpress_y_usuarios.PNG)
+![Permisos de WordPress y listado de usuarios con WP-CLI](img/permisos_wpcli.PNG)
 
 ### 3.4. Configuración de HTTPS y HTTP/2 (`provision/https.sh`)
 
@@ -154,7 +158,7 @@ En el bloque de configuración de Nginx (`/etc/nginx/sites-available/wordpress`)
 * El servidor seguro escucha en `443 ssl http2`, dejando activo el protocolo **HTTP/2** (`h2`).
 * En `wp-config.php` se habilita `FORCE_SSL_ADMIN` y se fuerza HTTPS en las URLs del sitio para que no haya avisos de contenido mixto al cargar estilos, imágenes o el panel de administración.
 
-![Comprobación de HTTPS, certificado SAN y protocolo HTTP/2](img/https_y_http2.PNG)
+![Comprobación de HTTPS, certificado SAN y protocolo HTTP/2](img/https_http2.PNG)
 
 ### 3.5. Bastinado del servidor y WordPress (`provision/security.sh`)
 
@@ -211,6 +215,12 @@ Para comprobar el efecto real de las medidas de seguridad, pasé **WPScan** cont
 4. **Error `413 Request Entity Too Large` al subir archivos grandes:**
    * *Qué pasaba:* Aunque había subido `upload_max_filesize` y `post_max_size` a `64M` en PHP, Nginx cortaba las subidas de más de 1 MB.
    * *Cómo lo solucioné:* Añadí `client_max_body_size 64M;` dentro del bloque `server` de Nginx y reinicié ambos servicios.
+
+5. **Fallo inicial durante el aprovisionamiento con `vagrant up`:**
+   * *Qué pasaba:* Durante las primeras pruebas de aprovisionamiento se produjo un error de ejecución en el arranque al encadenar comandos sin comprobar el estado previo de los paquetes y servicios.
+   * *Cómo lo solucioné:* Se añadió `set -e` y `DEBIAN_FRONTEND=noninteractive` al inicio de los scripts junto con comprobaciones previas antes de crear usuarios o bases de datos.
+
+![Error durante las pruebas iniciales de vagrant up](img/Error_vagrantup.PNG)
 
 ---
 
